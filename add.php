@@ -1,32 +1,33 @@
 <?php
 	require 'connect.php';
+	$error = '';
+	if($_SERVER['REQUEST_METHOD']==="POST"){
+		$name=trim($_POST['name']??'');
+		$courseID=trim($_POST['courseID']??'');
+		$age=trim($_POST['age']??'');
 
-	if($_SERVER['REQUEST_METHOD']==='POST'){
-		$title=trim($_POST['title']??'');
-		$author=trim($_POST['author']??'');
-		$category=trim($_POST['category']??'');
-		$price=$_POST['price']??'';
-		$error = '';
-
-		if($title===''){
-			$error = "something.";
-		}elseif ($author==='') {
-			$error = "something";
-		}elseif ($author ==='') {
-			$error = "something";
-		}elseif (!is_numeric($price)){
-			$error = "something";
+		if($name===""){
+			$error= "name cannot be empty";
+		}elseif(!is_numeric($courseID)){
+			$error = "invalid courseID";
+		}elseif(!is_numeric($age)){
+			$error = "invalid age";
 		}
 
-		if($error === ''){
-			$sql = "INSERT INTO testbook (title, author, category, price) VALUES (?, ?, ?, ?)";
-			$stmt = $pdo->prepare($sql);
-			$stmt->execute([$title,$author,$category,$price]);
-
-			header('Location: index.php');
-			exit;
+		if($error === ""){
+			try{
+				$sql = "insert into test_students(name, age, courseID) values (?,?,?)";
+				$stmt = $pdo->prepare($sql);
+				$stmt->execute([$name,  $age, $courseID]);
+				header('Location: index.php');
+				exit;
+			}
+			catch(PDOException $p){
+				echo "$p";
+			}
 		}
 	}
+
 ?>
 
 <!DOCTYPE html>
@@ -34,24 +35,20 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Add 2595320</title>
+	<title>Add</title>
 </head>
 <body>
+	<?php if($error): ?>
+		<p><?= htmlspecialchars($error) ?></p>
+	<?php endif; ?>
 	<form method="post">
-
-	  <label for="title">Title:</label><br>
-	  <input type="text" id="title" name="title"><br>
-
-	  <label for="author">Author:</label><br>
-	  <input type="text" id="author" name="author"><br>
-
-	  <label for="category">Category:</label><br>
-	  <input type="text" id="category" name="category"><br>
-
-	  <label for="author">Price:</label><br>
-	  <input type="number" id="price" name="price"><br>
-
-	  <input type="submit">
+		  <label for="name">Name:</label><br>
+		  <input type="text" id="name" name="name"><br>
+		  <label for="courseID">CourseID:</label><br>
+		  <input type="number" id="courseID" name="courseID"><br>
+		  <label for="age">Age:</label><br>
+		  <input type="number" id="age" name="age"><br><br>
+		  <input type="submit" value="Submit">
 	</form>
 </body>
 </html>

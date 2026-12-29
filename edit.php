@@ -1,42 +1,41 @@
 <?php
 	require 'connect.php';
+
 	$id = filter_var($_GET['id']??'', FILTER_VALIDATE_INT);
 
-	if(!is_numeric($id)||$id<0){
-		header('Location: index.php');
-		exit;
-	}
-
-	$sql = 'select *  from testbook where id = ?';
+	$sql = "SELECT s.studentID, s.name, s.age, c.courseID from test_students s left join test_courses c on s.courseID = c.courseID where s.studentID = ?";
 	$stmt = $pdo->prepare($sql);
 	$stmt->execute([$id]);
 	$item = $stmt->fetch(PDO::FETCH_ASSOC);
 
-	if($_SERVER['REQUEST_METHOD']==='POST'){
-		$title = trim($_POST['title']??'');
-		$author = trim($_POST['author']??'');
-		$category = trim($_POST['category']??'');
-		$price = trim($_POST['price']??'');
-		$error = '';
+	$error = '';
+	if($_SERVER['REQUEST_METHOD']==="POST"){
+		$name=trim($_POST['name']??'');
+		$courseID=trim($_POST['courseID']??'');
+		$age=trim($_POST['age']??'');
 
-		if($title===''){
-			$error = "something.";
-		}elseif ($author==='') {
-			$error = "something";
-		}elseif ($author ==='') {
-			$error = "something";
-		}elseif (!is_numeric($price)){
-			$error = "something";
+		if($name===""){
+			$error= "name cannot be empty";
+		}elseif(!is_numeric($courseID)){
+			$error = "invalid courseID";
+		}elseif(!is_numeric($age)){
+			$error = "invalid age";
 		}
 
-		if($error === ''){
-			$sql = 'update testbook set title=?, author=?, category=?, price=? where id =?';
-			$stmt = $pdo->prepare($sql);
-			$stmt->execute([$title,$author,$category,$price,$id]);
-			header('Location: index.php');
-			exit;
+		if($error === ""){
+			try{
+				$sql = "update test_students set name = ?, age = ?, courseID = ? where studentID = ?";
+				$stmt = $pdo->prepare($sql);
+				$stmt->execute([$name,  $age, $courseID, $id]);
+				header('Location: index.php');
+				exit;
+			}
+			catch(PDOException $p){
+				echo "$p";
+			}
 		}
 	}
+
 ?>
 
 <!DOCTYPE html>
@@ -44,24 +43,20 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>Add 2595320</title>
+	<title>Add</title>
 </head>
 <body>
+	<?php if($error): ?>
+		<p><?= htmlspecialchars($error) ?></p>
+	<?php endif; ?>
 	<form method="post">
-
-	  <label for="title">Title:</label><br>
-	  <input type="text" id="title" name="title" value=<?= htmlspecialchars($item['title'])?>><br>
-
-	  <label for="author">Author:</label><br>
-	  <input type="text" id="author" name="author" value=<?= htmlspecialchars($item['author'])?>><br>
-
-	  <label for="category">Category:</label><br>
-	  <input type="text" id="category" name="category" value=<?= htmlspecialchars($item['category'])?>><br>
-
-	  <label for="author">Price:</label><br>
-	  <input type="number" id="price" name="price" value=<?= htmlspecialchars($item['price'])?>><br>
-
-	  <input type="submit">
+		  <label for="name">Name:</label><br>
+		  <input type="text" id="name" name="name" value="<?= htmlspecialchars($item['name'])?>"><br>
+		  <label for="courseID" >CourseID:</label><br>
+		  <input type="number" id="courseID" name="courseID" value=<?= htmlspecialchars($item['courseID'])?>><br>
+		  <label for="age">Age:</label><br>
+		  <input type="number" id="age" name="age" value=<?= htmlspecialchars($item['age'])?>><br><br>
+		  <input type="submit" value="Submit">
 	</form>
 </body>
 </html>
