@@ -1,0 +1,16 @@
+body{
+	background-color:lightgray;
+}
+
+h1{
+	text-align: center;
+	color: blue;
+	text-decoration: underline;
+}
+
+table, td, th{
+	padding: 20px;
+	border: solid black 1px;
+	border-collapse: collapse;
+	background-color: white;
+}
